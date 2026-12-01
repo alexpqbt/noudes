@@ -1,3 +1,7 @@
 {
-  "ignore": ["uploads/*"]
+  "ignore": ["uploads/*"],
+  "env": {
+    "DEBUG": "noudes:*",
+    "NODE_ENV": "development"
+  }
 }
