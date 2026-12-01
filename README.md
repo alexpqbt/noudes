@@ -24,11 +24,13 @@ A Node.js + Express backend service for uploading, storing, and sharing files wi
 3. Server runs on default port `3000` (set `PORT` to change it)
 
 ## API
-All responses are JSON.
+All responses are JSON. Interactive documentation is available at `/docs`, and the OpenAPI spec at `/openapi.json`.
 
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/` | Status and list of endpoints |
+| `GET` | `/docs` | Interactive API documentation (Swagger UI) |
+| `GET` | `/openapi.json` | OpenAPI 3 spec |
 | `POST` | `/file` | Upload files (multipart field `uploaded_file`), returns the upload `id` and `url` |
 | `GET` | `/file/:id` | List the files in an upload, with a download link for each |
 | `GET` | `/file/:id/:filename/download` | Download a file |
