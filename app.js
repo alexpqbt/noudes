@@ -5,6 +5,7 @@ import { rateLimit } from "express-rate-limit";
 
 import fileRouter from "./routes/file.js";
 import { FIELD_NAME } from "./configs/multerConfig.js";
+import rateLimitConfig from "./configs/rateLimit.js";
 
 const app = express();
 
@@ -28,7 +29,7 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/file", rateLimit({ windowMs: 5 * 60 * 1000, limit: 50 }), fileRouter);
+app.use("/file", rateLimit(rateLimitConfig), fileRouter);
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
