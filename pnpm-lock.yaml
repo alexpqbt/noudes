@@ -10,31 +10,34 @@ importers:
     dependencies:
       debug:
         specifier: ~2.6.9
-        version: 2.6.9
+        version: 2.6.9(supports-color@5.5.0)
       express:
         specifier: ~4.16.4
-        version: 4.16.4
+        version: 4.16.4(supports-color@5.5.0)
       express-rate-limit:
         specifier: ^8.3.1
-        version: 8.3.1(express@4.16.4)
+        version: 8.3.1(express@4.16.4(supports-color@5.5.0))
       express-validator:
         specifier: ^7.3.1
         version: 7.3.1
       file-type:
         specifier: ^21.3.2
-        version: 21.3.2
+        version: 21.3.2(supports-color@5.5.0)
       http-errors:
         specifier: ~1.6.3
         version: 1.6.3
       morgan:
         specifier: ~1.9.1
-        version: 1.9.1
+        version: 1.9.1(supports-color@5.5.0)
       multer:
         specifier: ^2.1.1
         version: 2.1.1
       node-cron:
         specifier: ^4.2.1
         version: 4.2.1
+      swagger-ui-express:
+        specifier: ^5.0.1
+        version: 5.0.1(express@4.16.4(supports-color@5.5.0))
     devDependencies:
       docx:
         specifier: ^9.6.1
@@ -53,7 +56,7 @@ importers:
         version: 0.34.5
       supertest:
         specifier: ^7.2.2
-        version: 7.2.2
+        version: 7.2.2(supports-color@5.5.0)
       vitest:
         specifier: ^4.1.2
         version: 4.1.2(@types/node@25.5.0)(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(@types/node@25.5.0))
@@ -347,6 +350,9 @@ packages:
 
   '@rolldown/pluginutils@1.0.0-rc.12':
     resolution: {integrity: sha512-HHMwmarRKvoFsJorqYlFeFRzXZqCt2ETQlEDOb9aqssrnVBB1/+xgTGtuTrIk5vzLNX1MjMtTf7W9z3tsSbrxw==}
+
+  '@scarf/scarf@1.4.0':
+    resolution: {integrity: sha512-xxeapPiUXdZAE3che6f3xogoJPeZgig6omHEy1rIY5WVsB3H2BHNnZH+gHG6x91SCWyQCzWGsuL2Hh3ClO5/qQ==}
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -1123,6 +1129,15 @@ packages:
     resolution: {integrity: sha512-QjVjwdXIt408MIiAqCX4oUKsgU2EqAGzs2Ppkm4aQYbjm+ZEWEcW4SfFNTr4uMNZma0ey4f5lgLrkB0aX0QMow==}
     engines: {node: '>=4'}
 
+  swagger-ui-dist@5.36.0:
+    resolution: {integrity: sha512-Lt6/Kb0gXmLdiabLhvso4VdJP9V7qJWB0zh0gzeXUV3+CMOTzMmvpJRSXN7EAjfwixwmoi9ezDbLHiexC7lA9A==}
+
+  swagger-ui-express@5.0.1:
+    resolution: {integrity: sha512-SrNU3RiBGTLLmFU8GIJdOdanJTl4TOmT27tt3bWWHppqYmAZ6IDuEuBvMU6nZq0zLEe6b/1rACXCgLZqO6ZfrA==}
+    engines: {node: '>= v0.10.32'}
+    peerDependencies:
+      express: '>=4.0.0 || >=5.0.0-beta'
+
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
 
@@ -1481,9 +1496,11 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.0-rc.12': {}
 
+  '@scarf/scarf@1.4.0': {}
+
   '@standard-schema/spec@1.1.0': {}
 
-  '@tokenizer/inflate@0.4.1':
+  '@tokenizer/inflate@0.4.1(supports-color@5.5.0)':
     dependencies:
       debug: 4.4.3(supports-color@5.5.0)
       token-types: 6.1.2
@@ -1583,11 +1600,11 @@ snapshots:
 
   binary-extensions@2.3.0: {}
 
-  body-parser@1.18.3:
+  body-parser@1.18.3(supports-color@5.5.0):
     dependencies:
       bytes: 3.0.0
       content-type: 1.0.5
-      debug: 2.6.9
+      debug: 2.6.9(supports-color@5.5.0)
       depd: 1.1.2
       http-errors: 1.6.3
       iconv-lite: 0.4.23
@@ -1667,9 +1684,11 @@ snapshots:
 
   core-util-is@1.0.3: {}
 
-  debug@2.6.9:
+  debug@2.6.9(supports-color@5.5.0):
     dependencies:
       ms: 2.0.0
+    optionalDependencies:
+      supports-color: 5.5.0
 
   debug@4.4.3(supports-color@5.5.0):
     dependencies:
@@ -1736,9 +1755,9 @@ snapshots:
 
   expect-type@1.3.0: {}
 
-  express-rate-limit@8.3.1(express@4.16.4):
+  express-rate-limit@8.3.1(express@4.16.4(supports-color@5.5.0)):
     dependencies:
-      express: 4.16.4
+      express: 4.16.4(supports-color@5.5.0)
       ip-address: 10.1.0
 
   express-validator@7.3.1:
@@ -1746,21 +1765,21 @@ snapshots:
       lodash: 4.17.23
       validator: 13.15.26
 
-  express@4.16.4:
+  express@4.16.4(supports-color@5.5.0):
     dependencies:
       accepts: 1.3.8
       array-flatten: 1.1.1
-      body-parser: 1.18.3
+      body-parser: 1.18.3(supports-color@5.5.0)
       content-disposition: 0.5.2
       content-type: 1.0.5
       cookie: 0.3.1
       cookie-signature: 1.0.6
-      debug: 2.6.9
+      debug: 2.6.9(supports-color@5.5.0)
       depd: 1.1.2
       encodeurl: 1.0.2
       escape-html: 1.0.3
       etag: 1.8.1
-      finalhandler: 1.1.1
+      finalhandler: 1.1.1(supports-color@5.5.0)
       fresh: 0.5.2
       merge-descriptors: 1.0.1
       methods: 1.1.2
@@ -1771,8 +1790,8 @@ snapshots:
       qs: 6.5.2
       range-parser: 1.2.1
       safe-buffer: 5.1.2
-      send: 0.16.2
-      serve-static: 1.13.2
+      send: 0.16.2(supports-color@5.5.0)
+      serve-static: 1.13.2(supports-color@5.5.0)
       setprototypeof: 1.1.0
       statuses: 1.4.0
       type-is: 1.6.18
@@ -1787,9 +1806,9 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.4
 
-  file-type@21.3.2:
+  file-type@21.3.2(supports-color@5.5.0):
     dependencies:
-      '@tokenizer/inflate': 0.4.1
+      '@tokenizer/inflate': 0.4.1(supports-color@5.5.0)
       strtok3: 10.3.4
       token-types: 6.1.2
       uint8array-extras: 1.5.0
@@ -1800,9 +1819,9 @@ snapshots:
     dependencies:
       to-regex-range: 5.0.1
 
-  finalhandler@1.1.1:
+  finalhandler@1.1.1(supports-color@5.5.0):
     dependencies:
-      debug: 2.6.9
+      debug: 2.6.9(supports-color@5.5.0)
       encodeurl: 1.0.2
       escape-html: 1.0.3
       on-finished: 2.3.0
@@ -2011,10 +2030,10 @@ snapshots:
     dependencies:
       brace-expansion: 5.0.4
 
-  morgan@1.9.1:
+  morgan@1.9.1(supports-color@5.5.0):
     dependencies:
       basic-auth: 2.0.1
-      debug: 2.6.9
+      debug: 2.6.9(supports-color@5.5.0)
       depd: 1.1.2
       on-finished: 2.3.0
       on-headers: 1.0.2
@@ -2185,9 +2204,9 @@ snapshots:
 
   semver@7.7.4: {}
 
-  send@0.16.2:
+  send@0.16.2(supports-color@5.5.0):
     dependencies:
-      debug: 2.6.9
+      debug: 2.6.9(supports-color@5.5.0)
       depd: 1.1.2
       destroy: 1.0.4
       encodeurl: 1.0.2
@@ -2203,12 +2222,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  serve-static@1.13.2:
+  serve-static@1.13.2(supports-color@5.5.0):
     dependencies:
       encodeurl: 1.0.2
       escape-html: 1.0.3
       parseurl: 1.3.3
-      send: 0.16.2
+      send: 0.16.2(supports-color@5.5.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -2305,7 +2324,7 @@ snapshots:
     dependencies:
       '@tokenizer/token': 0.3.0
 
-  superagent@10.3.0:
+  superagent@10.3.0(supports-color@5.5.0):
     dependencies:
       component-emitter: 1.3.1
       cookiejar: 2.1.4
@@ -2319,17 +2338,26 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  supertest@7.2.2:
+  supertest@7.2.2(supports-color@5.5.0):
     dependencies:
       cookie-signature: 1.2.2
       methods: 1.1.2
-      superagent: 10.3.0
+      superagent: 10.3.0(supports-color@5.5.0)
     transitivePeerDependencies:
       - supports-color
 
   supports-color@5.5.0:
     dependencies:
       has-flag: 3.0.0
+
+  swagger-ui-dist@5.36.0:
+    dependencies:
+      '@scarf/scarf': 1.4.0
+
+  swagger-ui-express@5.0.1(express@4.16.4(supports-color@5.5.0)):
+    dependencies:
+      express: 4.16.4(supports-color@5.5.0)
+      swagger-ui-dist: 5.36.0
 
   tinybench@2.9.0: {}
 

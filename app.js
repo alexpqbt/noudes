@@ -2,10 +2,12 @@ import createError from "http-errors";
 import express from "express";
 import logger from "morgan";
 import { rateLimit } from "express-rate-limit";
+import swaggerUi from "swagger-ui-express";
 
 import fileRouter from "./routes/file.js";
 import { FIELD_NAME } from "./configs/multerConfig.js";
 import rateLimitConfig from "./configs/rateLimit.js";
+import openapi from "./docs/openapi.js";
 
 const app = express();
 
@@ -25,9 +27,14 @@ app.get("/", (req, res) => {
       upload: `POST /file (multipart field: ${FIELD_NAME})`,
       list: "GET /file/:id",
       download: "GET /file/:id/:filename/download",
+      docs: "GET /docs",
+      spec: "GET /openapi.json",
     },
   });
 });
+
+app.get("/openapi.json", (req, res) => res.json(openapi));
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapi));
 
 app.use("/file", rateLimit(rateLimitConfig), fileRouter);
 

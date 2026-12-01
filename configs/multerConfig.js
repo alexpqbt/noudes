@@ -16,7 +16,7 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-const limits = {
+export const limits = {
   fileSize: 25 * 1024 * 1024,
   files: 10,
 };
