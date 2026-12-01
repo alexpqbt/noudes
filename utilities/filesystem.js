@@ -1,51 +1,92 @@
-import fs from "fs";
-import fsPromise from "fs/promises";
+import fs from "fs/promises";
+import path from "path";
 import { fileTypeFromFile } from "file-type";
-import allowedMimeTypes from "../utilities/allowedMimeTypes.js";
-import path from "path"
+import allowedMimeTypes from "./allowedMimeTypes.js";
+import randomCharacters from "./randomCharacters.js";
+import { UPLOADS_DIR, META_FILE, ID_LENGTH, MAX_AGE_MS } from "../configs/storage.js";
 
-const UPLOADS_DIR = "uploads";
-const MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
+// Content types with no magic bytes; the only case where the declared type is trusted.
+const UNDETECTABLE_TYPES = ["text/plain"];
 
-export async function getFilenames(directoryPath) {
-  if (!await fsPromise.access(directoryPath).then(() => true).catch(() => false)) {
-    return [];
+export const uploadPath = (id, filename = "") => path.join(UPLOADS_DIR, id, filename);
+
+/** Creates a new, unused upload directory and returns its id. */
+export async function createUploadDirectory() {
+  await fs.mkdir(UPLOADS_DIR, { recursive: true });
+  for (;;) {
+    const id = randomCharacters(ID_LENGTH);
+    try {
+      await fs.mkdir(uploadPath(id));
+      return id;
+    } catch (err) {
+      if (err.code !== "EEXIST") throw err;
+    }
   }
-  const files = await fsPromise.readdir(directoryPath);
-  return files.filter(file => file !== "meta.json");
 }
 
-export async function cleanupFiles(directory) {
-  await fsPromise.rm(directory, { recursive: true, force: true });
+export async function writeMeta(id) {
+  await fs.writeFile(uploadPath(id, META_FILE), JSON.stringify({ createdAt: Date.now() }));
+}
+
+export async function getFilenames(id) {
+  try {
+    const files = await fs.readdir(uploadPath(id));
+    return files.filter((file) => file !== META_FILE);
+  } catch (err) {
+    if (err.code === "ENOENT") return [];
+    throw err;
+  }
+}
+
+export async function removeUpload(id) {
+  await fs.rm(uploadPath(id), { recursive: true, force: true });
+}
+
+/** Returns the detected MIME type, or undefined if it is not allowed. */
+export async function detectMimeType(filePath, declaredMime) {
+  const detected = await fileTypeFromFile(filePath);
+  if (detected) return detected;
+  if (UNDETECTABLE_TYPES.includes(declaredMime)) return { mime: declaredMime, ext: "txt" };
+  return undefined;
 }
 
 export async function validateUploadedFiles(files) {
   for (const file of files) {
-    const type = await fileTypeFromFile(file.path);
-    const mime = type?.mime ?? file.mimetype;
-
-    if (!allowedMimeTypes.includes(mime)) {
-      return `Rejected file: ${file.originalname} (detected: ${mime ?? "unknown"})`;
+    const type = await detectMimeType(file.path, file.mimetype);
+    if (!type || !allowedMimeTypes.includes(type.mime)) {
+      return `Rejected file: ${file.originalname} (detected: ${type?.mime ?? "unknown"})`;
     }
   }
   return null;
 }
 
+async function getCreatedAt(id) {
+  try {
+    const meta = JSON.parse(await fs.readFile(uploadPath(id, META_FILE), "utf-8"));
+    return meta.createdAt;
+  } catch {
+    // no readable meta (e.g. interrupted upload): fall back to directory mtime
+    return (await fs.stat(uploadPath(id))).mtimeMs;
+  }
+}
+
 export async function deleteExpiredUploads() {
-  const folders = await fsPromise.readdir(UPLOADS_DIR);
+  let ids;
+  try {
+    ids = await fs.readdir(UPLOADS_DIR);
+  } catch (err) {
+    if (err.code === "ENOENT") return;
+    throw err;
+  }
 
-  for (const folder of folders) {
-    const folderPath = path.join(UPLOADS_DIR, folder);
-    const metaPath = path.join(folderPath, "meta.json");
-
+  for (const id of ids) {
     try {
-      const meta = JSON.parse(await fsPromise.readFile(metaPath, "utf-8"));
-      const ageMs = Date.now() - meta.createdAt;
-
-      if (ageMs > MAX_AGE_MS) {
-        cleanupFiles(folderPath);
-        console.log(`Deleted expired folder: ${folder}`);
+      if (Date.now() - (await getCreatedAt(id)) > MAX_AGE_MS) {
+        await removeUpload(id);
+        console.log(`Deleted expired folder: ${id}`);
       }
-    } catch {}
+    } catch (err) {
+      console.error(`Cleanup failed for ${id}:`, err);
+    }
   }
 }

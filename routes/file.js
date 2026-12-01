@@ -1,34 +1,39 @@
-import { fileTypeFromFile } from "file-type";
 import express from "express";
-import path from "path";
-import randomCharacters from "../utilities/randomCharacters.js";
-import multerConfig from "../configs/multerConfig.js";
-import {
-  getFilenames,
-  cleanupFiles,
-  validateUploadedFiles,
-} from "../utilities/filesystem.js";
+import createError from "http-errors";
 import { MulterError } from "multer";
 import { param, validationResult } from "express-validator";
-import fs from "fs/promises";
 import { promisify } from "util";
-
-const DIR_NAME_LENGTH = 5;
+import upload from "../configs/multerConfig.js";
+import { ID_LENGTH } from "../configs/storage.js";
+import {
+  createUploadDirectory,
+  detectMimeType,
+  getFilenames,
+  removeUpload,
+  uploadPath,
+  validateUploadedFiles,
+  writeMeta,
+} from "../utilities/filesystem.js";
 
 const router = express.Router();
-const uploadAsync = promisify(multerConfig().array("uploaded_file"));
+const uploadAsync = promisify(upload);
 
-const handleValidationErrors = (req, res, next) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ error: "Invalid URL." });
+// Express 4 does not catch rejected promises from async handlers.
+const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+const rejectInvalidParams = (req, res, next) => {
+  if (!validationResult(req).isEmpty()) {
+    return next(createError(400, "Invalid URL."));
   }
   next();
 };
 
-router.post("/", async (req, res) => {
-  req.downloadUrl = randomCharacters(DIR_NAME_LENGTH);
-  const directory = path.join("uploads", req.downloadUrl);
+const validateId = param("id").isAlphanumeric().isLength({ min: ID_LENGTH, max: ID_LENGTH });
+// multer's default disk storage names files with 32 hex characters
+const validateFilename = param("filename").isHexadecimal().isLength({ min: 32, max: 32 });
+
+router.post("/", asyncHandler(async (req, res) => {
+  req.uploadId = await createUploadDirectory();
 
   try {
     await uploadAsync(req, res);
@@ -42,59 +47,57 @@ router.post("/", async (req, res) => {
       throw new Error(validationError);
     }
 
-    await fs.writeFile(
-      path.join(directory, "meta.json"),
-      JSON.stringify({ createdAt: Date.now() })
-    );
-
-    res.status(201).json({
-      id: req.downloadUrl,
-      url: `/file/${req.downloadUrl}`,
-      files: req.files.map((file) => file.filename),
-    });
+    await writeMeta(req.uploadId);
   } catch (err) {
-    await cleanupFiles(directory);
-    const message = err instanceof MulterError
-      ? `Upload Error: ${err.message}`
-      : err.message;
-    res.status(400).json({ error: message });
+    await removeUpload(req.uploadId);
+    const message = err instanceof MulterError ? `Upload Error: ${err.message}` : err.message;
+    return res.status(400).json({ error: message });
   }
-});
 
-router.use(
-  "/:downloadUrl",
-  param("downloadUrl")
-    .isAlphanumeric()
-    .isLength({ min: DIR_NAME_LENGTH, max: DIR_NAME_LENGTH }),
-  handleValidationErrors,
-);
+  res.status(201).json({
+    id: req.uploadId,
+    url: `/file/${req.uploadId}`,
+    files: req.files.map((file) => file.filename),
+  });
+}));
 
-router.get("/:downloadUrl", async (req, res, next) => {
-  const directory = path.join("uploads", req.params.downloadUrl);
-
-  const files = await getFilenames(directory);
+router.get("/:id", validateId, rejectInvalidParams, asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const files = await getFilenames(id);
 
   if (!files.length) {
-    return res.status(404).json({ error: "Not found." });
+    throw createError(404, "Not found.");
   }
 
   res.json({
-    id: req.params.downloadUrl,
+    id,
     files: files.map((filename) => ({
       filename,
-      download: `/file/${req.params.downloadUrl}/${filename}/download`,
+      download: `/file/${id}/${filename}/download`,
     })),
   });
-});
+}));
 
-router.get("/:downloadUrl/:filename/download", async (req, res, next) => {
-  try {
-    const file = `uploads/${req.params.downloadUrl}/${req.params.filename}`;
-    const type = await fileTypeFromFile(file);
-    res.download(file, `${req.params.filename}.${type.ext}`);
-  } catch (err) {
-    next(err);
-  }
-});
+router.get(
+  "/:id/:filename/download",
+  validateId,
+  validateFilename,
+  rejectInvalidParams,
+  asyncHandler(async (req, res) => {
+    const { id, filename } = req.params;
+    const file = uploadPath(id, filename);
+
+    let type;
+    try {
+      // stored files passed validation, so an undetectable one is plain text
+      type = await detectMimeType(file, "text/plain");
+    } catch (err) {
+      if (err.code === "ENOENT") throw createError(404, "Not found.");
+      throw err;
+    }
+
+    res.download(file, `${filename}.${type.ext}`);
+  }),
+);
 
 export default router;

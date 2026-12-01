@@ -1,36 +1,26 @@
 import multer from "multer";
-import fs from "fs";
+import path from "path";
 import allowedMimeTypes from "../utilities/allowedMimeTypes.js";
+import { UPLOADS_DIR } from "./storage.js";
 
 const storage = multer.diskStorage({
-  destination: function (req, res, cb) {
-    const downloadUrl = req.downloadUrl;
-    const directory = `uploads/${downloadUrl}`;
-    fs.mkdirSync(directory, { recursive: true });
-    cb(null, directory);
-  },
+  // the route assigns req.uploadId and creates the directory before multer runs
+  destination: (req, file, cb) => cb(null, path.join(UPLOADS_DIR, req.uploadId)),
 });
 
-export const fileFilter = (req, file, cb) => {
+const fileFilter = (req, file, cb) => {
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(
-      new Error(
-        "Invalid file type. Only images, videos, and documents are allowed.",
-      ),
-      false,
-    );
+    cb(new Error("Invalid file type. Only images, videos, and documents are allowed."));
   }
 };
 
-export const limits = {
+const limits = {
   fileSize: 25 * 1024 * 1024,
   files: 10,
 };
 
-function multerConfig() {
-  return multer({ storage, fileFilter, limits });
-}
+export const FIELD_NAME = "uploaded_file";
 
-export default multerConfig;
+export default multer({ storage, fileFilter, limits }).array(FIELD_NAME);
