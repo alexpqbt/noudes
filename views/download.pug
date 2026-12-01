@@ -1,9 +1,0 @@
-extends layout
-
-block content
-  ul#files
-    each file in files
-      li 
-        p= file 
-        button#download-btn(data-file=file) Download
-  script(src="/javascripts/handleDownload.js") 
