@@ -92,7 +92,7 @@ export default async function generateFile(mimeType) {
     case "audio/mpeg": {
       // Minimal valid MP3: ID3v2 header + one silent frame
       buffer = Buffer.from(
-        "494433030000000000" + // ID3v2.3 header, 0-byte tag
+        "49443303000000000000" + // ID3v2.3 header (10 bytes), 0-byte tag
         "fffb9000" +           // MPEG1 Layer3, 128kbps, 44100Hz, stereo frame sync
         "0".repeat(416),       // silent frame data (208 bytes)
         "hex"
