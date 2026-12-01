@@ -11,6 +11,10 @@ test.each(allowedMimeTypes)("successfully upload %s", async (mimeType) => {
     .post("/file")
     .attach("uploaded_file", buffer, { filename, contentType: mimeType });
 
-  expect(response.status).toBe(302);
-  expect(response.headers.location).toMatch(/^\/file\//);
+  expect(response.status).toBe(201);
+  expect(response.body.url).toMatch(/^\/file\/[A-Za-z0-9]{5}$/);
+
+  const listing = await request(app).get(response.body.url);
+  expect(listing.status).toBe(200);
+  expect(listing.body.files).toHaveLength(1);
 })

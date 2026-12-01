@@ -21,7 +21,7 @@ const uploadAsync = promisify(multerConfig().array("uploaded_file"));
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).render("error", { message: "Invalid URL." });
+    return res.status(400).json({ error: "Invalid URL." });
   }
   next();
 };
@@ -47,14 +47,17 @@ router.post("/", async (req, res) => {
       JSON.stringify({ createdAt: Date.now() })
     );
 
-    res.redirect(`/file/${req.downloadUrl}`);
-
+    res.status(201).json({
+      id: req.downloadUrl,
+      url: `/file/${req.downloadUrl}`,
+      files: req.files.map((file) => file.filename),
+    });
   } catch (err) {
     await cleanupFiles(directory);
     const message = err instanceof MulterError
       ? `Upload Error: ${err.message}`
       : err.message;
-    res.status(400).render("index", { error: message });
+    res.status(400).json({ error: message });
   }
 });
 
@@ -69,12 +72,18 @@ router.use(
 router.get("/:downloadUrl", async (req, res, next) => {
   const directory = path.join("uploads", req.params.downloadUrl);
 
-  let files = await getFilenames(directory);
+  const files = await getFilenames(directory);
 
-  res.render("download", {
-    title: "Download file",
-    files,
-    downloadUrl: req.params.downloadUrl,
+  if (!files.length) {
+    return res.status(404).json({ error: "Not found." });
+  }
+
+  res.json({
+    id: req.params.downloadUrl,
+    files: files.map((filename) => ({
+      filename,
+      download: `/file/${req.params.downloadUrl}/${filename}/download`,
+    })),
   });
 });
 
